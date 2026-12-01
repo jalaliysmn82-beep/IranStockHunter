@@ -1,3 +1,25 @@
+        st.session_state.matching = matching
+        st.session_state.scanned_at = datetime.now().strftime("%Y/%m/%d - %H:%M:%S")
+        st.session_state.scan_error = None
+        # Export latest scan files
+        if scored:
+            pd.DataFrame(scored).to_csv("stock_scores.csv", index=False, encoding="utf-8-sig")
+        if candidates:
+            pd.DataFrame(candidates).to_csv("swing_candidates.csv", index=False, encoding="utf-8-sig")
+        st.success("اسکن با موفقیت انجام شد و فایل‌های CSV ذخیره شدند.")
+    except Exception as exc:
+        st.session_state.scan_error = str(exc)
+        st.error("اسکن ناموفق بود. متن خطا:")
+        st.exception(exc)
+
+if st.session_state.scan_error:
+    st.warning("خطای آخر اسکن: " + st.session_state.scan_error)
+
+# ===================== FILTER =====================
+all_scored = st.session_state.scored
+if all_scored:
+    filtered = [
+        r for r in all_scored
         if number(r.get("CustomerPowerByFormula")) >= min_power
         and number(r.get("rsi14")) <= max_rsi
         and rial_to_toman_billion(r.get("MaximumCashFlow")) >= min_money_billion
@@ -97,5 +119,3 @@ with st.expander("ℹ️ وزن‌ها و منطق امتیاز الگوریتم
     IndicatorAction غیرمنفی و امتیاز حداقل ۶۰.
     این نتایج سیگنال قطعی خرید نیستند و باید با بک‌تست و بررسی نمودار اعتبارسنجی شوند.
     """)
-
-
